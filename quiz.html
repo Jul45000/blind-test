@@ -526,6 +526,55 @@ let ac;function beep(f,d=.15,v=.12,type='triangle',at=0){try{ac=ac||new AudioCon
   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
 const snd={tick:()=>beep(520),go:()=>beep(1040,.35),buzz:()=>beep(160,.4,.25,'sawtooth'),ok:()=>[523,659,784].forEach((f,i)=>beep(f,.25,.13,'triangle',i*.09)),ko:()=>beep(130,.4,.18,'square')};
 
+/* ============ MUSIQUE ============
+   Jouée note par note par le navigateur. Ambiance calme, puis compte à rebours sur les FIN dernières secondes. */
+const FIN=6,hz=m=>440*2**((m-69)/12);
+function note(c,out,t,m,d,v,type='triangle',cut=2400){
+  const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+  o.type=type;o.frequency.value=hz(m);f.type='lowpass';f.frequency.value=cut;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
+function kick(c,out,t,v){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.2);o.connect(g).connect(out);o.start(t);o.stop(t+.22)}
+let bruit;function hat(c,out,t,v){
+  if(!bruit||bruit.sampleRate!=c.sampleRate){bruit=c.createBuffer(1,c.sampleRate*.06|0,c.sampleRate);const d=bruit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3}
+  const b=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();b.buffer=bruit;f.type='highpass';f.frequency.value=6500;g.gain.value=v;b.connect(f).connect(g).connect(out);b.start(t)}
+const ACC=[[50,57,60,65,69],[48,55,60,64,67],[46,53,58,62,65],[45,52,57,61,64]];
+const ARP=[1,0,3,0,2,0,4,3,0,2,0,3,1,0,4,0],PAS=60/104/4;
+function calme(c,out,t,i){
+  const a=ACC[(i>>4)%4],k=i%16;
+  if(k==0||k==6||k==10)note(c,out,t,a[0]-12,.4,.2,'triangle',700);
+  if(ARP[k])note(c,out,t,a[ARP[k]]+12,.34,.055,'triangle',2600);
+  if(k==0)for(const n of a.slice(1,4))note(c,out,t,n,2,.03,'sine');
+  if(k%4==2)hat(c,out,t,.05);if(k%8==0)kick(c,out,t,.16)}
+/* 8 pas par seconde : la note monte d'un demi-ton à chaque seconde, le rythme se resserre à la fin */
+function fin(c,out,t,i){
+  const sec=i>>3,k=i%8,m=57+sec,vite=sec>=FIN-2;
+  if(k%4==0)kick(c,out,t,.26);
+  if(k%2==0||vite)note(c,out,t,m-12+(k%4==2?12:0),.13,.1,'sawtooth',900+sec*260);
+  if(k==0){note(c,out,t,m+24,.3,.1,'square',2600);note(c,out,t,m+12,.4,.08)}
+  if(k==4)note(c,out,t,m+19,.16,.06,'square',2200);
+  hat(c,out,t,k%2?.03:.07)}
+const M={bus:null,mode:'',i:0,t:0,pos:0};
+function musOff(){if(!M.bus)return;const b=M.bus,t=ac.currentTime;M.bus=null;M.mode='';b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(b.gain.value,t);b.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>b.disconnect(),200)}
+function musOn(){musOff();M.bus=ac.createGain();M.bus.gain.value=G.opt.mus;M.bus.connect(ac.destination)}
+function musique(){
+  if(!G||!ac)return;
+  if(G.phase!='play'||G.paused||G.buzz||!G.t0||!G.opt.mus||ac.state!='running'){if(M.mode=='calme')M.pos=M.i;return musOff()}
+  const now=ac.currentTime,rest=G.opt.dur-elapsed()/1000,veut=rest<=FIN+.2?'fin':'calme';
+  if(M.mode!=veut){
+    if(veut=='calme'){musOn();M.i=M.seq==G.seq?M.pos-M.pos%16:0;M.t=now+.05}
+    else{musOn();M.i=Math.max(0,Math.ceil((FIN-rest)*8));M.t=now+Math.max(.01,rest-FIN+M.i/8)}
+    M.mode=veut;M.seq=G.seq}
+  if(M.t<now-.1)M.t=now+.02;
+  const lim=now+.18;
+  while(M.t<lim){
+    if(M.mode=='fin'){if(M.i>=FIN*8)break;fin(ac,M.bus,M.t,M.i);M.t+=.125}
+    else{if(M.t-now>rest-FIN)break;calme(ac,M.bus,M.t,M.i);M.t+=PAS}
+    M.i++}}
+setInterval(musique,50);
+function musBtn(){G.opt.mus0=G.opt.mus||G.opt.mus0||1;G.opt.mus=G.opt.mus?0:G.opt.mus0;musique();const b=$('[data-k=mus]');if(b)b.textContent=G.opt.mus?'Couper la musique':'Remettre la musique'}
+
 /* ============ ACCUEIL ============ */
 function home(msg=''){
   app.innerHTML=`<div class="home"><div class="roue"></div><h1>Le grand quiz</h1>
@@ -544,7 +593,7 @@ async function create(){
   $('#new').disabled=true;$('.msg').textContent='Ouverture de la partie…';
   let r;try{r=await openRoom()}catch{return home('Connexion impossible. Vérifiez Internet, puis réessayez.')}
   G={code:r.code,l:r.l,net:true,players:new Map,phase:'lobby',themes:new Set(Object.keys(THEMES)),
-     opt:{mode:'qcm',lv:'mix',n:15,dur:20,auto:1},i:0,songs:[],seq:0,acc:0};
+     opt:{mode:'qcm',lv:'mix',n:15,dur:20,auto:1,mus:1},i:0,songs:[],seq:0,acc:0};
   addEventListener('beforeunload',e=>{if(G.players.size)e.preventDefault()});
   setInterval(sync,2000);setInterval(gone,4000);requestAnimationFrame(loop);
   lobby();
@@ -617,7 +666,7 @@ function lobby(){
   <div class="set"><div><h2>Catégories</h2><div class="chips" id="th"></div></div>
    <div class="opts">${opt('mode','Jeu',[['qcm','Quatre choix'],['buzz','Buzzer']])}${opt('lv','Niveau',[['easy','Facile'],['mix','Mélangé'],['hard','Corsé']])}
    ${opt('n','Nombre de questions',[[5,5],[10,10],[15,15],[20,20],[30,30]])}${opt('dur','Temps par question',[[12,'12 s'],[20,'20 s'],[30,'30 s']])}
-   ${opt('auto','Question suivante',[[1,'Automatique'],[0,'Manuel']])}</div>
+   ${opt('auto','Question suivante',[[1,'Automatique'],[0,'Manuel']])}${opt('mus','Musique',[[1,'Normale'],[.45,'Douce'],[0,'Coupée']])}</div>
    <div><h2>Joueurs</h2><div class="ppl" id="ppl"></div></div><p class="msg" id="msg" role="status"></p></div></div></div>`;
   chips();drawPeople();wire({start});
   $$('[data-o]').forEach(b=>b.onclick=()=>{o[b.dataset.o]=isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v;$$(`[data-o=${b.dataset.o}]`).forEach(x=>x.setAttribute('aria-pressed',x==b))});
@@ -658,16 +707,16 @@ const last=()=>G.i==G.songs.length-1&&G.songs.length>1;
 const four=(q,sol)=>`<div class="four">${q.choices.map((c,i)=>`<div class="${sol&&i!=q.ok?'no':''}" style="--k:${COL[i]}"><b>${LET[i]}</b><span>${esc(c)}</span>${sol?`<span class="who">${[...G.players.values()].filter(p=>p.ans===i).slice(0,8).map(p=>disc(p)).join('')}</span>`:''}</div>`).join('')}</div>`;
 function drawPlay(){
   const q=G.q,b=G.buzz&&G.players.get(G.buzz.id);
-  app.innerHTML=`<div class="tv">${bar(`<button data-k="pause">${G.paused?'Reprendre':'Pause'}</button><button data-k="skip">Voir la réponse</button>`)}
+  app.innerHTML=`<div class="tv">${bar(`<button data-k="mus">${G.opt.mus?'Couper la musique':'Remettre la musique'}</button><button data-k="pause">${G.paused?'Reprendre':'Pause'}</button><button data-k="skip">Voir la réponse</button>`)}
   <div class="play q"><div class="deck q"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="100"/><circle id="ring" cx="50" cy="50" r="48" pathLength="100"/></svg><div class="cad"><b id="sec"></b><span>${esc(q.song.theme)}</span></div></div>
   <div class="side"><p style="color:var(--soft)">Question ${G.i+1} sur ${G.songs.length}${last()?', points doublés':''}</p><h2 class="ask">${esc(q.song.q)}</h2>
   ${G.opt.mode=='qcm'?four(q):`<p class="sh buzzed">${b?esc(b.name)+' répond !':G.paused?'Pause':'Buzzez dès que vous savez'}</p>`}
   <div class="who" id="who"></div></div></div></div>`;
-  drawPeople();wire({pause,skip})}
+  drawPeople();wire({pause,skip,mus:musBtn})}
 function loop(){
   requestAnimationFrame(loop);if(G.phase=='play'){
     const e=elapsed(),D=G.opt.dur*1000,r=$('#ring');if(r)r.style.strokeDashoffset=Math.min(100,e/D*100);
-    const n=Math.max(0,Math.ceil((D-e)/1000)),t=$('#sec');if(t&&t.textContent!=n){t.textContent=n;if(n<=5&&n>0&&G.tk!=n&&!G.paused){G.tk=n;beep(n>3?420:600,.09,.09)}}
+    const n=Math.max(0,Math.ceil((D-e)/1000)),t=$('#sec');if(t&&t.textContent!=n){t.textContent=n;if(!G.opt.mus&&n<=5&&n>0&&G.tk!=n&&!G.paused){G.tk=n;beep(n>3?420:600,.09,.09)}}
     if(e>=D&&!G.buzz)reveal();}
 }
 setInterval(()=>{if(!G)return;
@@ -696,7 +745,7 @@ function finish(){
   wire({again:toLobby});sync()}
 addEventListener('keydown',e=>{if(!G||/INPUT|BUTTON/.test(e.target.tagName))return;
   if(e.key==' '||e.key=='Enter'){e.preventDefault();G.phase=='lobby'?start():skip()}
-  if(e.key=='p')pause();if(e.key=='f')document.documentElement.requestFullscreen?.().catch(()=>{})});
+  if(e.key=='p')pause();if(e.key=='m'&&G.phase=='play')musBtn();if(e.key=='f')document.documentElement.requestFullscreen?.().catch(()=>{})});
 
 /* ============ JOUEUR (TELEPHONE) ============ */
 function player(code){
