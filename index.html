@@ -172,7 +172,7 @@ const JEUX={
 music:{nom:'Blind test musical',desc:'Reconnaissez le titre, l’artiste ou le film en quelques secondes.',un:'Titre',
   image:'<div class="vin"><i></i></div>',grace:1000,
   opt:{mode:'qcm',ask:'mix',n:10,dur:20,auto:1},base:['Années 80','Années 90','Années 2000'],
-  choix:[['mode','Jeu',[['qcm','Quatre choix'],['buzz','Buzzer']]],['ask','À deviner',[['mix','Les deux'],['title','Titre'],['artist','Artiste']]],
+  choix:[['mode','Jeu',[['qcm','Quatre choix'],['buzz','Buzzer']]],['ask','À deviner',[['mix','Automatique'],['film','Film ou série'],['title','Titre'],['artist','Artiste']]],
     ['n','Nombre de titres',[[5,5],[10,10],[15,15],[20,20],[30,30]]],['dur','Temps par titre',[[10,'10 s'],[20,'20 s'],[28,'28 s']]],
     ['auto','Titre suivant',[[1,'Automatique'],[0,'Manuel']]]]},
 quiz:{nom:'Le grand quiz',desc:'Culture générale, avec vos propres thèmes si vous le souhaitez.',un:'Question',
@@ -182,7 +182,7 @@ quiz:{nom:'Le grand quiz',desc:'Culture générale, avec vos propres thèmes si 
     ['n','Nombre de questions',[[5,5],[10,10],[15,15],[20,20],[30,30]]],['dur','Temps par question',[[12,'12 s'],[20,'20 s'],[30,'30 s']]],
     ['auto','Question suivante',[[1,'Automatique'],[0,'Manuel']]],['mus','Musique',[[1,'Normale'],[.45,'Douce'],[0,'Coupée']]]]}};
 
-/* Une ligne = Artiste|Titre  (ou Artiste|Titre|Film) */
+/* Une ligne = Artiste|Titre|Film ou série (facultatif)|Numéro Deezer (facultatif) */
 const MUSIQUES={
 "Années 80":`a-ha|Take On Me
 Michael Jackson|Billie Jean
@@ -387,7 +387,7 @@ Anita Ward|Ring My Bell
 Ottawan|D.I.S.C.O.
 Sheila|Spacer
 Rose Royce|Car Wash`,
-"Films et Disney":`Céline Dion|My Heart Will Go On|Titanic
+"Films":`Céline Dion|My Heart Will Go On|Titanic
 Survivor|Eye of the Tiger|Rocky III
 Ray Parker Jr.|Ghostbusters|SOS Fantômes
 Huey Lewis & The News|The Power of Love|Retour vers le futur
@@ -402,11 +402,6 @@ Eminem|Lose Yourself|8 Mile
 Adele|Skyfall|Skyfall
 Lady Gaga|Shallow|A Star Is Born
 Pharrell Williams|Happy|Moi, moche et méchant 2
-Elton John|Can You Feel the Love Tonight|Le Roi lion
-Phil Collins|You'll Be in My Heart|Tarzan
-Randy Newman|You've Got a Friend in Me|Toy Story
-Auli'i Cravalho|How Far I'll Go|Vaiana
-Anaïs Delva|Libérée, délivrée|La Reine des neiges
 Richard Sanderson|Reality|La Boum
 Chuck Berry|You Never Can Tell|Pulp Fiction
 Smash Mouth|All Star|Shrek
@@ -417,7 +412,79 @@ Bruno Coulais|Vois sur ton chemin|Les Choristes
 Ennio Morricone|The Good, the Bad and the Ugly|Le Bon, la Brute et le Truand
 Vangelis|Chariots of Fire|Les Chariots de feu
 Roy Orbison|Oh, Pretty Woman|Pretty Woman
-John Travolta|You're the One That I Want|Grease`};
+John Travolta|You're the One That I Want|Grease`,
+"Disney et Pixar":`Anaïs Delva|Libérée, délivrée|La Reine des neiges|72427143
+Charlotte Hervieux|Dans un autre monde|La Reine des neiges 2|804009232
+Debbie Davis|L'histoire de la vie|Le Roi lion|3117858
+Dimitri Rougeul|Hakuna Matata|Le Roi lion|3117861
+Dimitri Rougeul|Je voudrais déjà être roi|Le Roi lion|3117859
+Jean Stout|Il en faut peu pour être heureux|Le Livre de la jungle|3117875
+Rogel Carel|Aie confiance|Le Livre de la jungle|133639522
+Karine Costa|Ce rêve bleu|Aladdin|76278127
+Richard Darbois|Prince Ali|Aladdin|76278115
+Richard Darbois|Je suis ton meilleur ami|Aladdin|76278136
+Henri Salvador|Sous l'océan|La Petite Sirène|84363855
+Claire Guyot|Partir là-bas|La Petite Sirène|84363853
+Henri Salvador|Embrasse-la|La Petite Sirène|84363863
+Lucie Dolène|Histoire éternelle|La Belle et la Bête|84363781
+Jean-Claude Corbel|Gaston|La Belle et la Bête|84363769
+Patrick Fiori|Comme un homme|Mulan|85268734
+Marie Galey|Réflexion|Mulan|85268732
+Marie-Thérèse Orain|Honneur à tous|Mulan|85268730
+Mimi Felixine|Jamais je n'avouerai|Hercule|76278121
+Mimi Felixine|De zéro en héros|Hercule|3118334
+Frédérique Tirmont|Toujours dans mon cœur|Tarzan|3118068
+Phil Collins|Entre deux mondes|Tarzan|3118067
+Maéva Méline|Je veux y croire|Raiponce|595453812
+Emmanuel Dahl|J'ai un rêve|Raiponce|595453792
+Cerise Calixte|Le bleu lumière|Vaiana|136864552
+Adrien Antoine|Bling-bling|Vaiana|4115992831
+Anthony Kavanagh|Pour les hommes|Vaiana|136864438
+Damien Ferrette|Ne m'oublie pas|Coco|430264262
+Anthony Gonzalez|Un poco loco|Coco|568126212
+Sharon Laloum|Ne parlons pas de Bruno|Encanto|1550795112
+China Moses|Au bout du rêve|La Princesse et la Grenouille|1287103712
+Rachel Pignot|Un jour, mon prince viendra|Blanche-Neige et les Sept Nains|578513222
+José Germain|Tout le monde veut devenir un cat|Les Aristochats|14597629
+Chœurs - Les 101 Dalmatiens|Cruella De Ville|Les 101 Dalmatiens|598063692
+Chœurs - La Belle au Bois Dormant|J'en ai rêvé|La Belle au bois dormant|76278128
+Chœurs - Peter Pan|Tu t'envoles|Peter Pan|76278113
+Eliane Thibault|Supercalifragilistic|Mary Poppins|76278123
+Michel Roux|Chem-chem cheminée|Mary Poppins|76278137
+CharlElie Couture|Je suis ton ami|Toy Story|76278134
+Bernard Alane|Bella Notte|La Belle et le Clochard|903759892
+Cast of Alice in Wonderland|Joyeux non-anniversaire|Alice au pays des merveilles|76278124`,
+"Dessins animés et séries TV":`Bernard Minet|Les chevaliers du Zodiaque|Les Chevaliers du Zodiaque|8134110
+Ariane|Dragon Ball|Dragon Ball|97642090
+Les Goldies|Le prince de l'espace|Goldorak|13394794
+Éric Charden|Albator, le corsaire de l'espace|Albator|38892081
+Lionel Leroy|Ulysse 31|Ulysse 31|81670602
+Jacques Cardona|Les mystérieuses cités d'or|Les Mystérieuses Cités d'or|81670594
+Jacques Cardona|Inspecteur Gadget|Inspecteur Gadget|81670580
+Jean-Paul Césari|Nicky Larson|Nicky Larson|97792162
+Dominique Poulain|Au pays de Candy|Candy|541232952
+Isabelle Guillard|Signé Cat's Eyes|Cat's Eyes|38892111
+Bernard Minet|Sailor Moon|Sailor Moon|96816986
+Bernard Minet|Bioman|Bioman|95460130
+Elfie|Tom Sawyer|Tom Sawyer|541232942
+Michel Legrand|Hymne à la vie|Il était une fois… la vie|1181039152
+Peter Lorne|Denver le dernier dinosaure|Denver, le dernier dinosaure|1744602287
+Olivier Constantin|Cobra|Cobra|38892121
+Nick Carr|Jayce et les conquérants de la lumière|Jayce et les Conquérants de la lumière|81670582
+Totally Spies! les histoires audio|Générique Totally Spies!|Totally Spies!|2466631185
+The Rembrandts|I'll Be There for You|Friends|769477
+Lalo Schifrin|Mission: Impossible|Mission impossible|129308090
+Ramin Djawadi|Main Title|Game of Thrones|117729426
+Mark Snow|The X-Files Theme|X-Files|3910006
+Jim Jamison|I'm Always Here|Alerte à Malibu|584411
+Génération TV|Beverly Hills 90210|Beverly Hills|2578327
+Compilation Générique TV|Fort Boyard|Fort Boyard|3773390
+Compilation Générique TV|K 2000|K 2000|3773371
+Murray Gold|Doctor Who Theme|Doctor Who|3507373791
+Cecilia Krull|My Life Is Going On|La Casa de papel|3260668671
+Hélène|Pour l'amour d'un garçon|Hélène et les Garçons|16558913
+Boots Randolph|Yakety Sax|Benny Hill|70713011
+DJ Jazzy Jeff & The Fresh Prince|The Fresh Prince of Bel-Air|Le Prince de Bel-Air|831350`};
 
 /* "# Catégorie", puis : niveau (1 facile, 2 moyen, 3 difficile) + Question|Bonne réponse|Fausse|Fausse|Fausse|Anecdote facultative */
 const insec=x=>x.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
@@ -891,7 +958,8 @@ function best(list,s){
   const ok=list.filter(t=>t.preview&&same(t.artist.name,s.artist)&&same(t.title_short||t.title,s.title.replace(/\(.*?\)/g,'')));
   return ok.find(t=>!BADV.test(t.title))||ok[0]}
 async function resolve(s){
-  if(s.dz)return s;
+  if(s.dz&&s.url)return s;
+  if(s.dz)try{const t=await dz('track/'+s.dz);if(t.preview)return{...s,url:t.preview,cover:t.album?.cover_xl||t.album?.cover_big}}catch{}
   const a=s.artist.replace(/"/g,''),t=s.title.replace(/"/g,'');
   for(const q of [`artist:"${a}" track:"${t}"`,`${a} ${t}`]){
     try{const r=await dz('search?limit=15&q='+encodeURIComponent(q)),b=best(r.data||[],s);
@@ -904,12 +972,47 @@ async function resolve(s){
 /* les liens Deezer expirent au bout de ~15 min : on en redemande un juste avant de jouer */
 async function fresh(s){if(!s.dz)return s.url;try{const t=await dz('track/'+s.dz);return t.preview||s.url}catch{return s.url}}
 const clean=t=>t.replace(/\s*[([-]\s*[^()[\]]*(remaster|version|edit|mono|stereo|bonus|feat\.?|ft\.)[^()[\]]*[)\]]?\s*$/i,'').trim()||t;
+/* ============ RETROUVER LE FILM D'UN TITRE DEEZER ============
+   Deezer ne donne pas le film directement : on le lit dans le titre, l'interprète ou l'album. */
+const NOMS=[['La Reine des neiges','la reine des neiges|frozen'],['Le Roi lion','le roi lion|roi lion|the lion king|lion king'],['Le Livre de la jungle','le livre de la jungle|the jungle book'],
+['Aladdin','aladdin'],['La Petite Sirène','la petite sirene|the little mermaid'],['La Belle et la Bête','la belle et la bete|beauty and the beast'],['Mulan','mulan'],['Pocahontas','pocahontas'],
+['Hercule','hercules?'],['Tarzan','tarzan'],['Raiponce','raiponce|tangled'],['Vaiana','vaiana|moana'],['Coco','coco'],['Encanto','encanto'],['La Princesse et la Grenouille','la princesse et la grenouille|the princess and the frog|la principessa e il ranocchio'],
+['Blanche-Neige et les Sept Nains','blanche neige|snow white'],['Cendrillon','cendrillon|cinderella'],['La Belle au bois dormant','la belle au bois dormant|sleeping beauty'],['Les Aristochats','les aristochats|the aristocats'],
+['Les 101 Dalmatiens','les 101 dalmatiens|101 dalmatiens|101 dalmatians|one hundred and one dalmatians'],['Peter Pan','peter pan'],['Mary Poppins','mary poppins'],['Pinocchio','pinocchio'],['Dumbo','dumbo'],['Bambi','bambi'],
+['Toy Story','toy story'],['La Belle et le Clochard','la belle et le clochard|lady and the tramp'],['Alice au pays des merveilles','alice au pays des merveilles|alice in wonderland'],['Robin des Bois','robin des bois|robin hood'],
+['Rox et Rouky','rox et rouky|the fox and the hound'],['Merlin l’Enchanteur','merlin l enchanteur|the sword in the stone'],['Winnie l’ourson','winnie l ourson|winnie the pooh'],['Le Bossu de Notre-Dame','le bossu de notre dame|the hunchback of notre dame'],
+['Kuzco','kuzco|the emperor s new groove'],['Lilo et Stitch','lilo et stitch|lilo stitch'],['Frère des ours','frere des ours|brother bear'],['Rebelle','rebelle|brave'],['Wish','wish'],['Il était une fois','il etait une fois|enchanted'],
+['Clochette','clochette|tinker bell'],['Descendants','descendants'],['High School Musical','high school musical'],['Oliver et Compagnie','oliver et compagnie|oliver company'],['Cars','cars'],['Le Monde de Nemo','le monde de nemo|finding nemo'],
+['L’Étrange Noël de monsieur Jack','l etrange noel de (?:mr|monsieur|m) jack|the nightmare before christmas'],['Moi, moche et méchant','moi moche et mechant|despicable me']].map(([n,r])=>[n,RegExp('^(?:walt )?(?:disney s? ?)?(?:'+r+')(?: ([2-4]|ii|iii)\\b)?')]);
+const plat=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+/* nom français usuel ; exact = tout le texte doit être le nom du film */
+function canon(x,exact){const p=plat(x);for(const[n,r]of NOMS){const m=p.match(r);if(m&&(!exact||m[0].length==p.length))return n+(m[1]?' '+m[1].replace('iii','3').replace('ii','2'):'')}return''}
+const net=x=>x.replace(/\s*[-–:(\[,/]+\s*$/,'').trim();
+/* chansons connues, pour les compilations qui ne citent pas le film */
+let CONNUES;const connues=()=>CONNUES||(CONNUES=Object.fromEntries([...MUSIQUES['Disney et Pixar'].split('\n').map(l=>l.split('|').slice(1,3)),
+  ...`Je suis Vaiana|Vaiana;Notre terre|Vaiana;Belle|La Belle et la Bête;C'est la fête|La Belle et la Bête;La Belle et la Bête|La Belle et la Bête;Je ne savais pas|La Belle et la Bête;L'air du vent|Pocahontas;Au détour de la rivière|Pocahontas;Être un homme comme vous|Le Livre de la jungle;La marche des éléphants|Le Livre de la jungle;L'amour brille sous les étoiles|Le Roi lion;Soyez prêtes|Le Roi lion;Nuits d'Arabie|Aladdin;Je vole|Aladdin;Quand on prie la bonne étoile|Pinocchio;Sifflez en travaillant|Blanche-Neige et les Sept Nains;Heigh-Ho|Blanche-Neige et les Sept Nains;Tendre rêve|Cendrillon;Bibbidi-Bobbidi-Boo|Cendrillon;Mon tout-petit|Dumbo;Un morceau de sucre|Mary Poppins;À la file indienne|Peter Pan;Je voudrais un bonhomme de neige|La Reine des neiges;Le renouveau|La Reine des neiges;L'amour est un cadeau|La Reine des neiges;Humains pour la vie|La Princesse et la Grenouille;Ma belle Evangéline|La Princesse et la Grenouille;Une belle fille à aimer|Mulan;Enfant de l'homme|Tarzan;N'y pense plus|La Reine des neiges;Rien qu'un jour|Le Bossu de Notre-Dame;Vers le ciel|Rebelle;À travers le bayou|La Princesse et la Grenouille;Quand elle m'aimait|Toy Story 2;Chanson magique|Cendrillon;Le festin|Ratatouille;Des ronds dans l'eau|Merlin l’Enchanteur`.split(';').map(x=>x.split('|'))].map(([t,f])=>[norm(t),f])));
+const parChanson=t=>connues()[norm(t.replace(/\s*[([].*$/,''))]||'';
+function filmDe(t){
+  const titre=t.title||'',alb=t.album?.title||'',art=t.artist?.name||'';let m;
+  if((m=titre.match(/[([](?:chanson |musique |th[eè]me |theme |main title |g[ée]n[ée]rique )*(?:de la s[ée]rie(?: tv)?|du film|du dessin anim[ée]|de|from|extrait de|extrait du film|tir[ée]e? de(?: la s[ée]rie)?)\s*["“”«']+\s*(.+?)\s*["“”»']+(?=[\s/)\],]|$)/i))||(m=titre.match(/\((?:main )?theme from ([^)"]+)\)/i)))return canon(m[1])||net(m[1].replace(/\s*\/.*$/,''));
+  if((m=art.match(/^(?:ch(?:œ|oe)urs?|chorus|cast)\s*(?:-|of|de)\s*(.+)$/i))&&canon(m[1]))return canon(m[1]);
+  /* génériques de dessins animés et séries : le titre est le nom de la série */
+  if(/g[ée]n[ée]rique/i.test(titre)||/g[ée]n[ée]ration tv|g[ée]n[ée]riques|dessins? anim[ée]s?/i.test(alb)&&!/disney/i.test(alb)){
+    const n=net(titre.replace(/^g[ée]n[ée]rique\s+(?:de\s+|du\s+)?/i,'').replace(/\s*[([].*$/,'').replace(/\s+:\s.*$/,'').replace(/\s*[-–]\s*g[ée]n[ée]rique.*$/i,''));if(n)return canon(n,1)||n}
+  if((m=alb.match(/^(.+?)[\s:,([–-]*(?:la )?(?:bande[- ]originale|b\.?o\.? (?:du|de)|(?:the )?(?:original|originele) (?:motion|tv|television|series|score|soundtrack|film|broadway)|(?:special|deluxe) (?:edition|collection)|music from the|musique (?:originale|du film)|soundtrack|trilha sonora|banda sonora|deutscher original)/i))){
+    const n=net(m[1]);if(!/disney hits|best of|compilation/i.test(n)&&n.length>1)return canon(n)||(/special edition|deluxe/i.test(m[0])&&!/original|originale|soundtrack/i.test(alb)?'':n)}
+  /* album qui commence par un nom de film assez long pour ne pas être un hasard */
+  if(canon(alb,1)||canon(alb).length>8||/^toy story/i.test(alb))return canon(alb);
+  if(/disney|princess|dessins? anim/i.test(alb))return parChanson(titre);
+  return''}
+const saga=f=>plat(f).replace(/ [2-9]$/,'');
 
+const ligne=x=>{const[artist,title,film,dz]=x.split('|');return{artist,title,film,...(dz&&{dz})}};
 function poolMusique(){
   const out=[],seen=new Set();
   for(const n of G.themes){
-    const l=G.lists[n]||(MUSIQUES[n]||'').split('\n').filter(Boolean).map(x=>{const[artist,title,film]=x.split('|');return{artist,title,film}});
-    for(const s of l){const k=norm(s.artist+s.title);if(!seen.has(k)){seen.add(k);out.push({...s,theme:n})}}}
+    const l=G.lists[n]||(MUSIQUES[n]||'').split('\n').filter(Boolean).map(ligne);
+    for(const s of l){if(G.opt.ask=='film'&&!s.film)continue;const k=norm(s.film?s.title+s.film:s.artist+s.title);if(!seen.has(k)){seen.add(k);out.push({...s,theme:n})}}}
   return out}
 
 /* ============ THEMES DU QUIZ : intégrés + créés par vous (gardés sur cet ordinateur) ============ */
@@ -1167,9 +1270,11 @@ function lobby(){
    <div class="opts">${J.choix.map(([k,l,vals])=>`<div><span>${l}</span><div class="chips" role="group" aria-label="${l}">${vals.map(([v,t])=>`<button data-o="${k}" data-v="${v}" aria-pressed="${o[k]==v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
    <div><h2>Joueurs</h2><div class="ppl" id="ppl"></div></div><p class="msg" id="msg" role="status"></p></div></div></div>`;
   chips();drawPeople();wire();
-  $$('[data-o]').forEach(b=>b.onclick=()=>{o[b.dataset.o]=isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v;$$(`[data-o=${b.dataset.o}]`).forEach(x=>x.setAttribute('aria-pressed',x==b));save()});
+  $$('[data-o]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;regler(b.dataset.o,isNaN(v)?v:+v);if(b.dataset.o=='ask')$('#msg').textContent=AIDE[v]});
   if($('.find'))$('.find').onsubmit=e=>{e.preventDefault();findList($('#q').value.trim())};
 }
+const AIDE={mix:'Automatique : le film ou la série quand il est connu, sinon le titre ou l’artiste.',film:'Film ou série : seuls les titres dont on connaît le film, le dessin animé ou la série seront joués.',title:'Titre : il faut toujours trouver le titre.',artist:'Artiste : il faut toujours trouver l’interprète.'};
+function regler(k,v){G.opt[k]=v;$$(`[data-o=${k}]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==String(v)));save()}
 function chips(){
   const quiz=G.game=='quiz',all=quiz?Object.keys(banque()):[...Object.keys(MUSIQUES),...Object.keys(G.lists)],full=()=>all.every(n=>G.themes.has(n));
   for(const n of [...G.themes])if(!all.includes(n))G.themes.delete(n);
@@ -1226,10 +1331,16 @@ async function findList(q){
 async function addList(id,title){
   const r=$('#res');if(r)r.textContent='Chargement de la playlist…';
   try{const d=(await dz(`playlist/${id}/tracks?limit=300`)).data;
-    const l=d.filter(t=>t.preview).map(t=>({artist:t.artist.name,title:clean(t.title_short||t.title),dz:t.id,url:t.preview,cover:t.album?.cover_xl}));
+    const l=d.filter(t=>t.preview).map(t=>({artist:t.artist.name,title:clean(t.title_short||t.title),film:filmDe(t),dz:t.id,url:t.preview,cover:t.album?.cover_xl}));
     if(l.length<8)throw 0;
     const n=MUSIQUES[title]?title+' (Deezer)':title;G.lists[n]=l;setThemes(new Set([n]));save();
-    if($('#res')){$('#res').textContent=`« ${n} » ajoutée : ${l.length} titres. Elle est seule sélectionnée, ajoutez d’autres thèmes si vous voulez.`;$('#q').value='';chips()}
+    let nf=l.filter(x=>x.film).length;
+    /* playlist surtout faite de films : on reconnaît aussi les reprises des chansons célèbres */
+    if(nf>=l.length*.4){for(const x of l)if(!x.film)x.film=parChanson(x.title);nf=l.filter(x=>x.film).length}
+    const ff=nf>=6&&nf>=l.length*.4;
+    if(ff)regler('ask','film');else if(G.opt.ask=='film'&&nf<6)regler('ask','mix');
+    if($('#msg'))$('#msg').textContent='';
+    if($('#res')){$('#res').textContent=`« ${n} » ajoutée : ${l.length} titres. `+(ff?`Le film ou la série est connu pour ${nf} d’entre eux : « À deviner » est réglé sur Film ou série, et seuls ces titres seront joués. Vous pouvez changer ce choix.`:nf?`Le film ou la série n’est connu que pour ${nf} d’entre eux.`:'Elle est seule sélectionnée, ajoutez d’autres thèmes si vous voulez.');$('#q').value='';chips()}
   }catch{if($('#res'))$('#res').textContent='Cette playlist contient trop peu d’extraits disponibles.'}}
 
 function drawPeople(){
@@ -1248,8 +1359,9 @@ async function start(){
   try{
     if(G.game=='quiz'){G.songs=pick();if(!G.songs.length)return say('Aucune question de ce niveau dans les thèmes choisis.')}
     else{
-      say('Recherche des extraits…');
-      const all=poolMusique(),fr=all.filter(s=>!G.used.has(norm(s.artist+s.title)));
+      const all=poolMusique();
+      if(all.length<4)return say(G.opt.ask=='film'?'Aucun film ou série connu dans les thèmes choisis. Choisissez « Disney et Pixar », « Films », « Dessins animés et séries TV », ou changez « À deviner ».':'Pas assez de titres dans les thèmes choisis.');
+      say('Recherche des extraits…');const fr=all.filter(s=>!G.used.has(norm(s.artist+s.title)));
       const cand=[...shuf(fr),...shuf(all.filter(s=>!fr.includes(s)))],n=Math.min(G.opt.n,all.length),got=[];
       let k=0;const work=async()=>{while(run==G.run&&got.length<n&&k<cand.length){const s=await resolve(cand[k++]);if(s&&got.length<n&&run==G.run){got.push(s);say(`Extraits trouvés : ${got.length} sur ${n}`)}}};
       await Promise.all([1,2,3,4].map(work));
@@ -1260,16 +1372,16 @@ async function start(){
     G.i=-1;advance();
   }finally{if(G.busy===run)G.busy=0;if($('#st'))$('#st').disabled=false}}
 
-const ASK={title:'Quel est ce titre ?',artist:'Qui interprète ce titre ?',film:'De quel film vient cette musique ?'};
+const ASK={title:'Quel est ce titre ?',artist:'Qui interprète ce titre ?',film:'De quel film, dessin animé ou série vient cette musique ?'};
 function question(s){
   if(G.game=='quiz'){const choices=shuf([s.ok,...s.bad]);return{song:s,text:s.q,sol:s.ok,choices,ok:choices.indexOf(s.ok)}}
-  const ask=s.film?'film':G.opt.ask=='mix'?(Math.random()<.5?'title':'artist'):G.opt.ask;
+  const ask=G.opt.ask=='mix'?(s.film?'film':Math.random()<.5?'title':'artist'):G.opt.ask;
   const f=x=>ask=='film'?x.film:ask=='title'?x.title:x.artist;
-  const seen=new Set([norm(f(s))]),bad=[];
+  const cl=v=>ask=='film'?saga(v):norm(v),seen=new Set([cl(f(s))]),bad=[];
   const cands=[...shuf(G.all.filter(x=>x.theme==s.theme)),...shuf(G.all.filter(x=>x.theme!=s.theme)),
-    ...shuf(Object.values(MUSIQUES).join('\n').split('\n').map(x=>{const[artist,title,film]=x.split('|');return{artist,title,film}}))];
-  for(const x of cands){const v=f(x);if(!v||seen.has(norm(v))||(ask=='title'&&same(x.artist,s.artist)&&same(x.title,s.title)))continue;seen.add(norm(v));bad.push(v);if(bad.length==3)break}
-  const choices=shuf([f(s),...bad]);return{song:s,text:ASK[ask],sol:s.title+' · '+s.artist,choices,ok:choices.indexOf(f(s))}}
+    ...shuf(Object.values(MUSIQUES).join('\n').split('\n').map(ligne))];
+  for(const x of cands){const v=f(x);if(!v||seen.has(cl(v))||(ask=='title'&&same(x.artist,s.artist)&&same(x.title,s.title)))continue;seen.add(cl(v));bad.push(v);if(bad.length==3)break}
+  const choices=shuf([f(s),...bad]);return{song:s,text:ASK[ask],sol:ask=='film'?s.film+' · '+s.title:s.title+' · '+s.artist,ask,choices,ok:choices.indexOf(f(s))}}
 function prep(i){const s=G.songs[i];if(!s)return;s.ready=fresh(s).then(u=>{s.url=u;s.at=Date.now();nextAudio.src=u})}
 async function advance(){
   const run=G.run;if(G.moving===run)return;G.moving=run;const stop=()=>run!=G.run;
@@ -1338,7 +1450,7 @@ function reveal(){
     if(audio.paused)audio.play().catch(()=>{});
     G.until=Date.now()+8000;prep(G.i+1);
     app.innerHTML=`<div class="tv">${head}<div class="play"><div><img class="cover" alt="" src="${esc(s.cover||'')}"></div>
-    <div class="side"><div class="sol"><h2>${esc(s.title)}</h2><p>${esc(s.artist)}${s.film?' · '+esc(s.film):''}</p></div>
+    <div class="side"><div class="sol">${q.ask=='film'?`<h2>${esc(s.film)}</h2><p>${esc(s.title)} · ${esc(s.artist)}</p>`:`<h2>${esc(s.title)}</h2><p>${esc(s.artist)}${s.film?' · '+esc(s.film):''}</p>`}</div>
     <ol class="board ${l.length>8?'two':''}">${lignes(l.slice(0,16),1)}</ol></div></div></div>`;
     $('.cover').onerror=e=>e.target.outerHTML='<div class="vin spin cover"><i></i></div>';
   }
